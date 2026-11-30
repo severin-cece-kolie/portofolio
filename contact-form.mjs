@@ -111,10 +111,10 @@ form.addEventListener('submit', async (event) => {
             touched.clear();
             names.forEach((name) => showFieldError(name));
             const firstName = values.name.split(/\s+/)[0];
-            const reference = typeof result.reference === 'string' ? ` Référence : ${result.reference}.` : '';
+            const reference = typeof result.reference === 'string' ? ` Réf. ${result.reference}` : '';
             showFeedback('success', result.receipt === false
-                ? `Merci ${firstName}, votre message m’est bien parvenu.${reference} L’accusé de réception n’a cependant pas pu être remis à ${values.email} : vérifiez cette adresse.`
-                : `Merci ${firstName}, votre message a bien été envoyé. Un accusé de réception vient de vous être adressé à ${values.email}.${reference}`, false);
+                ? `Merci ${firstName}, votre message a bien été transmis. Je vous répondrai dans les meilleurs délais.${reference}`
+                : `Merci ${firstName}, votre message a bien été envoyé. Un e-mail de confirmation vous a été adressé.${reference}`, false);
             status.focus({ preventScroll: true });
         } else if (result?.code === 'fields') {
             const first = names.find((name) => typeof result.errors?.[name] === 'string');

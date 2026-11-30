@@ -2,6 +2,7 @@
 
 const TIME_ZONE = 'Africa/Conakry';
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone: TIME_ZONE });
+const shortDateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: TIME_ZONE });
 const dayFormat = new Intl.DateTimeFormat('fr-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: TIME_ZONE });
 
 export const BANNER_PATH = '/images/email/accuse-reception.jpg';
@@ -26,7 +27,7 @@ export function firstName(name) {
 const font = "font-family:'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const mono = "font-family:'JetBrains Mono',Consolas,'Courier New',monospace";
 
-function layout({ preheader, banner, body, footer, site, title }) {
+function layout({ preheader, banner, body, footer, site, title, brandBar = true }) {
     const brand = site
         ? `<a href="${escapeHtml(site)}" style="color:#00e05a;text-decoration:none">&lt;severin-cece-kolie/&gt;</a>`
         : '&lt;severin-cece-kolie/&gt;';
@@ -59,7 +60,7 @@ function layout({ preheader, banner, body, footer, site, title }) {
 <tr><td align="center" style="padding:28px 12px">
 <!--[if mso]><table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
 <table role="presentation" class="container" width="600" cellspacing="0" cellpadding="0" border="0" style="width:600px;max-width:600px;background:#ffffff;border:1px solid #dfe3f0;border-radius:14px;overflow:hidden">
-  <tr><td style="background:#030712;padding:14px 28px;${mono};font-size:13px;line-height:18px;color:#00e05a" class="px">${brand}</td></tr>
+  ${brandBar ? `<tr><td style="background:#030712;padding:14px 28px;${mono};font-size:13px;line-height:18px;color:#00e05a" class="px">${brand}</td></tr>` : ''}
   ${banner || ''}
   <tr><td class="px" style="padding:30px 36px 8px;${font};font-size:15px;line-height:24px;color:#27304a">${body}</td></tr>
   <tr><td class="px" style="padding:10px 36px 30px;${font}">${footer}</td></tr>
@@ -91,47 +92,39 @@ function button(href, label) {
 </td></tr></table>`;
 }
 
-export function visitorEmail({ fields, reference, date, config, bannerSrc }) {
+export function visitorEmail({ fields, reference, shortDate, config, bannerSrc }) {
     const { name, subject } = fields;
     const hello = firstName(name);
     const site = config.site;
+    const siteLabel = site ? site.replace(/^https:\/\//, '') : '';
     const banner = `<tr><td style="background:#eef0fb;padding:0;line-height:0;font-size:0">
 <img src="${escapeHtml(bannerSrc)}" width="600" alt="${escapeHtml(BANNER_ALT)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;background:#eef0fb;${font};font-size:16px;line-height:24px;color:#1c2340">
 </td></tr>`;
     const body = `
-<h1 class="h1" style="margin:0 0 16px;${font};font-size:24px;line-height:32px;color:#141a2e;font-weight:700">Bonjour ${escapeHtml(hello)},</h1>
-<p style="margin:0 0 14px">Merci de m’avoir contacté via mon portfolio.</p>
-<p style="margin:0 0 14px">Je vous confirme la bonne réception de votre message et vous remercie pour l’intérêt que vous portez à mon travail.</p>
-<p style="margin:0 0 22px">Je prendrai connaissance de votre demande et vous répondrai dans les meilleurs délais.</p>
-<p style="margin:0 0 4px;${font};font-size:13px;line-height:20px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4353c4">Récapitulatif de votre demande</p>
+<p style="margin:0 0 14px;font-size:17px;line-height:26px;font-weight:600;color:#141a2e">Bonjour ${escapeHtml(hello)},</p>
+<p style="margin:0 0 20px">Merci pour votre message. Je l’ai bien reçu et je vous répondrai dans les meilleurs délais.</p>
 ${detailsTable([
-        ['Nom', escapeHtml(name)],
         ['Objet', escapeHtml(subject)],
-        ['Date', escapeHtml(date)],
+        ['Date', escapeHtml(shortDate)],
         ['Référence', escapeHtml(reference), true],
     ])}
-<p style="margin:0 0 18px">Au plaisir d’échanger avec vous.</p>
-<p style="margin:0">Cordialement,</p>
-<p style="margin:10px 0 0;line-height:22px"><strong style="color:#141a2e">${escapeHtml(config.ownerName)}</strong><br>
-<span style="color:#69718c">${escapeHtml(config.ownerTitle)}</span>${site ? `<br><a href="${escapeHtml(site)}" style="color:#4353c4;text-decoration:underline">${escapeHtml(site.replace(/^https:\/\//, ''))}</a>` : ''}</p>`;
-    const footer = `<p style="margin:18px 0 0;padding-top:16px;border-top:1px solid #e6e9f3;font-size:12px;line-height:18px;color:#8a91a8">
-Ce message vous a été envoyé automatiquement suite à votre demande sur le portfolio de ${escapeHtml(config.ownerName)}. Merci de ne pas modifier l’objet si vous répondez, afin de conserver la référence ${escapeHtml(reference)}.</p>`;
+<p style="margin:0;line-height:22px">Cordialement,<br>
+<strong style="color:#141a2e">${escapeHtml(config.ownerName)}</strong><br>
+<span style="color:#69718c">${escapeHtml(config.ownerTitle)}</span>${site ? `<br><a href="${escapeHtml(site)}" style="color:#4353c4;text-decoration:underline">${escapeHtml(siteLabel)}</a>` : ''}</p>`;
+    const footer = `<p style="margin:14px 0 0;padding-top:14px;border-top:1px solid #e6e9f3;font-size:12px;line-height:18px;color:#8a91a8">Message automatique.</p>`;
 
     const text = [
         `Bonjour ${hello},`,
-        'Merci de m’avoir contacté via mon portfolio.',
-        'Je vous confirme la bonne réception de votre message et vous remercie pour l’intérêt que vous portez à mon travail.',
-        'Je prendrai connaissance de votre demande et vous répondrai dans les meilleurs délais.',
-        ['Récapitulatif de votre demande :', `- Nom : ${name}`, `- Objet : ${subject}`, `- Date : ${date}`, `- Référence : ${reference}`].join('\n'),
-        'Au plaisir d’échanger avec vous.',
-        ['Cordialement,', '', config.ownerName, config.ownerTitle, site].filter((line) => line !== undefined).join('\n'),
-        '—\nMessage automatique : merci de ne pas modifier l’objet si vous répondez.',
+        'Merci pour votre message. Je l’ai bien reçu et je vous répondrai dans les meilleurs délais.',
+        [`Objet : ${subject}`, `Date : ${shortDate}`, `Référence : ${reference}`].join('\n'),
+        ['Cordialement,', config.ownerName, config.ownerTitle, siteLabel].filter(Boolean).join('\n'),
+        '—\nMessage automatique.',
     ].join('\n\n');
 
     return {
         subject: 'Votre message a bien été reçu !',
         text,
-        html: layout({ title: 'Votre message a bien été reçu !', preheader: `Référence ${reference} — je vous réponds dans les meilleurs délais.`, banner, body, footer, site }),
+        html: layout({ title: 'Votre message a bien été reçu !', preheader: `Merci ${hello}, votre message a bien été reçu. Réf. ${reference}`, banner, body, footer, site, brandBar: false }),
     };
 }
 
@@ -173,7 +166,7 @@ export function contactEmails(fields, submittedAt, config, requestId) {
     const useCid = !config.site;
     const bannerSrc = useCid ? `cid:${BANNER_CID}` : `${config.site}${BANNER_PATH}`;
     const owner = ownerEmail({ fields, reference, date, config });
-    const visitor = visitorEmail({ fields, reference, date, config, bannerSrc });
+    const visitor = visitorEmail({ fields, reference, shortDate: shortDateFormat.format(submittedAt), config, bannerSrc });
     return {
         reference,
         messages: [

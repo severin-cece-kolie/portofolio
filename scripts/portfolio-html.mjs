@@ -31,9 +31,9 @@ export function getPortfolioHtml() {
     html = html.replace(/<button type="button" class="terminal-button" disabled data-document="(certificats\/[a-z-]+\.pdf)" data-preview="([^"]+)">([^<]+)<\/button>/g,
         (button, file, title, label) => hasPdf(file)
             ? `<a class="terminal-button" href="${file}" data-preview="${title}" target="_blank" rel="noopener">${label}</a>`
-            : button);
+            : ''); // pas de bouton inactif tant que le PDF n'est pas déposé
     html = html.replace(/\s*<span class="missing-doc" data-missing="(certificats\/[a-z-]+\.pdf)">PDF à compléter<\/span>/g,
-        (placeholder, file) => hasPdf(file) ? '' : placeholder);
+        () => '');
 
     const canonical = getSiteUrl();
     if (canonical) {

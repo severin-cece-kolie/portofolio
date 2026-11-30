@@ -95,12 +95,11 @@ test('sends the owner notification then the visitor acknowledgement with the ban
     assert.match(visitor.html, /src="https:\/\/portfolio\.example\/images\/email\/accuse-reception\.jpg"/);
     assert.match(visitor.html, /alt="Message bien reçu !/);
     assert.match(visitor.html, /Bonjour Camille,/);
-    assert.match(visitor.html, /Récapitulatif de votre demande/);
     assert.match(visitor.html, new RegExp(body.reference));
-    assert.match(visitor.html, /message automatique|envoyé automatiquement/);
+    assert.match(visitor.html, /Message automatique/);
     assert.doesNotMatch(visitor.html, /alert\(1\)/, 'the visitor copy never relays the free-text message');
-    assert.match(visitor.text, /Bonjour Camille,\n\nMerci de m’avoir contacté via mon portfolio\./);
-    assert.match(visitor.text, /- Référence : PF-/);
+    assert.match(visitor.text, /Bonjour Camille,\n\nMerci pour votre message\./);
+    assert.match(visitor.text, /Référence : PF-/);
 });
 
 test('rejects header injection attempts and invalid fields', async (t) => {
